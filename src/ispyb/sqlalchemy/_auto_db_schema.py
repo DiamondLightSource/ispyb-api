@@ -1,4 +1,4 @@
-__schema_version__ = "5.2.0"
+__schema_version__ = "6.0.0"
 import datetime
 import decimal
 from typing import List, Optional
@@ -15,7 +15,6 @@ from sqlalchemy import (
     Float,
     ForeignKeyConstraint,
     Index,
-    LargeBinary,
     String,
     Table,
     Text,
@@ -71,18 +70,6 @@ class Aperture(Base):
 
     apertureId: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
     sizeX: Mapped[Optional[float]] = mapped_column(Float)
-
-
-class BFAutomationError(Base):
-    __tablename__ = "BF_automationError"
-
-    automationErrorId: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    errorType: Mapped[str] = mapped_column(String(40))
-    solution: Mapped[Optional[str]] = mapped_column(Text)
-
-    BF_automationFault: Mapped[List["BFAutomationFault"]] = relationship(
-        "BFAutomationFault", back_populates="BF_automationError"
-    )
 
 
 class BFSystem(Base):
@@ -165,29 +152,6 @@ class BeamCalendar(Base):
     )
 
 
-class BeamlineStats(Base):
-    __tablename__ = "BeamlineStats"
-
-    beamlineStatsId: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    beamline: Mapped[Optional[str]] = mapped_column(String(10))
-    recordTimeStamp: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
-    ringCurrent: Mapped[Optional[float]] = mapped_column(Float)
-    energy: Mapped[Optional[float]] = mapped_column(Float)
-    gony: Mapped[Optional[float]] = mapped_column(Float)
-    beamW: Mapped[Optional[float]] = mapped_column(Float)
-    beamH: Mapped[Optional[float]] = mapped_column(Float)
-    flux: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    scanFileW: Mapped[Optional[str]] = mapped_column(String(255))
-    scanFileH: Mapped[Optional[str]] = mapped_column(String(255))
-
-    BeamApertures: Mapped[List["BeamApertures"]] = relationship(
-        "BeamApertures", back_populates="BeamlineStats"
-    )
-    BeamCentres: Mapped[List["BeamCentres"]] = relationship(
-        "BeamCentres", back_populates="BeamlineStats"
-    )
-
-
 class CalendarHash(Base):
     __tablename__ = "CalendarHash"
     __table_args__ = {
@@ -245,12 +209,6 @@ class ConcentrationType(Base):
 
     Protein: Mapped[List["Protein"]] = relationship(
         "Protein", back_populates="ConcentrationType"
-    )
-    CrystalComposition: Mapped[List["CrystalComposition"]] = relationship(
-        "CrystalComposition", back_populates="ConcentrationType"
-    )
-    SampleComposition: Mapped[List["SampleComposition"]] = relationship(
-        "SampleComposition", back_populates="ConcentrationType"
     )
 
 
@@ -319,17 +277,6 @@ class CryoemInitialModel(Base):
         secondary="ParticleClassification_has_CryoemInitialModel",
         back_populates="CryoemInitialModel",
     )
-
-
-class DataAcquisition(Base):
-    __tablename__ = "DataAcquisition"
-
-    dataAcquisitionId: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    sampleCellId: Mapped[int] = mapped_column(INTEGER(10))
-    framesCount: Mapped[Optional[str]] = mapped_column(String(45))
-    energy: Mapped[Optional[str]] = mapped_column(String(45))
-    waitTime: Mapped[Optional[str]] = mapped_column(String(45))
-    detectorDistance: Mapped[Optional[str]] = mapped_column(String(45))
 
 
 class Detector(Base):
@@ -433,16 +380,6 @@ class DewarLocation(Base):
     )
     courierTrackingNumber: Mapped[Optional[str]] = mapped_column(
         String(128), comment="Tracking number of the shippment"
-    )
-
-
-class DewarLocationList(Base):
-    __tablename__ = "DewarLocationList"
-    __table_args__ = {"comment": "List of locations for dewars"}
-
-    locationId: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    locationName: Mapped[str] = mapped_column(
-        String(128), server_default=text("''"), comment="Location"
     )
 
 
@@ -582,36 +519,6 @@ class InspectionType(Base):
     )
     ContainerInspection: Mapped[List["ContainerInspection"]] = relationship(
         "ContainerInspection", back_populates="InspectionType"
-    )
-
-
-class IspybCrystalClass(Base):
-    __tablename__ = "IspybCrystalClass"
-    __table_args__ = {"comment": "ISPyB crystal class values"}
-
-    crystalClassId: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    crystalClass_code: Mapped[str] = mapped_column(String(20))
-    crystalClass_name: Mapped[str] = mapped_column(String(255))
-
-
-class IspybReference(Base):
-    __tablename__ = "IspybReference"
-
-    referenceId: Mapped[int] = mapped_column(
-        INTEGER(11), primary_key=True, comment="Primary key (auto-incremented)"
-    )
-    referenceName: Mapped[Optional[str]] = mapped_column(
-        String(255), comment="reference name"
-    )
-    referenceUrl: Mapped[Optional[str]] = mapped_column(
-        String(1024), comment="url of the reference"
-    )
-    referenceBibtext: Mapped[Optional[bytes]] = mapped_column(
-        LargeBinary, comment="bibtext value of the reference"
-    )
-    beamline: Mapped[Optional[str]] = mapped_column(
-        Enum("All", "ID14-4", "ID23-1", "ID23-2", "ID29", "XRF", "AllXRF", "Mesh"),
-        comment="beamline involved",
     )
 
 
@@ -770,9 +677,6 @@ class PhasingAnalysis(Base):
         DateTime, comment="Creation or last update date/time"
     )
 
-    ModelBuilding: Mapped[List["ModelBuilding"]] = relationship(
-        "ModelBuilding", back_populates="PhasingAnalysis"
-    )
     Phasing: Mapped[List["Phasing"]] = relationship(
         "Phasing", back_populates="PhasingAnalysis"
     )
@@ -820,9 +724,6 @@ class PhasingProgramRun(Base):
 
     PhasingProgramAttachment: Mapped[List["PhasingProgramAttachment"]] = relationship(
         "PhasingProgramAttachment", back_populates="PhasingProgramRun"
-    )
-    ModelBuilding: Mapped[List["ModelBuilding"]] = relationship(
-        "ModelBuilding", back_populates="PhasingProgramRun"
     )
     Phasing: Mapped[List["Phasing"]] = relationship(
         "Phasing", back_populates="PhasingProgramRun"
@@ -889,29 +790,6 @@ class Position(Base):
         "BLSubSample",
         foreign_keys="[BLSubSample.positionId]",
         back_populates="Position",
-    )
-
-
-class Positioner(Base):
-    __tablename__ = "Positioner"
-    __table_args__ = {
-        "comment": "An arbitrary positioner and its value, could be e.g. a motor. "
-        "Allows for instance to store some positions with a sample or "
-        "subsample"
-    }
-
-    positionerId: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    positioner: Mapped[str] = mapped_column(String(50))
-    value: Mapped[float] = mapped_column(Float)
-
-    BLSample_has_Positioner: Mapped[List["BLSampleHasPositioner"]] = relationship(
-        "BLSampleHasPositioner", back_populates="Positioner"
-    )
-    BLSampleImage_has_Positioner: Mapped[List["BLSampleImageHasPositioner"]] = (
-        relationship("BLSampleImageHasPositioner", back_populates="Positioner")
-    )
-    BLSubSample_has_Positioner: Mapped[List["BLSubSampleHasPositioner"]] = relationship(
-        "BLSubSampleHasPositioner", back_populates="Positioner"
     )
 
 
@@ -996,29 +874,6 @@ class ScreeningRankSet(Base):
 
     ScreeningRank: Mapped[List["ScreeningRank"]] = relationship(
         "ScreeningRank", back_populates="ScreeningRankSet"
-    )
-
-
-class Sleeve(Base):
-    __tablename__ = "Sleeve"
-    __table_args__ = {
-        "comment": "Registry of ice-filled sleeves used to cool plates whilst on the "
-        "goniometer"
-    }
-
-    sleeveId: Mapped[int] = mapped_column(
-        TINYINT(3),
-        primary_key=True,
-        comment="The unique sleeve id 1...255 which also identifies its home location in the freezer",
-    )
-    lastMovedToFreezer: Mapped[datetime.datetime] = mapped_column(
-        TIMESTAMP, server_default=text("current_timestamp()")
-    )
-    location: Mapped[Optional[int]] = mapped_column(
-        TINYINT(3), comment="NULL == freezer, 1...255 for local storage locations"
-    )
-    lastMovedFromFreezer: Mapped[Optional[datetime.datetime]] = mapped_column(
-        TIMESTAMP, server_default=text("current_timestamp()")
     )
 
 
@@ -1122,53 +977,6 @@ class BLSampleImageAutoScoreClass(Base):
             "BLSampleImageHasAutoScoreClass",
             back_populates="BLSampleImageAutoScoreClass",
         )
-    )
-
-
-class BeamApertures(Base):
-    __tablename__ = "BeamApertures"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["beamlineStatsId"],
-            ["BeamlineStats.beamlineStatsId"],
-            ondelete="CASCADE",
-            name="beamapertures_FK1",
-        ),
-        Index("beamapertures_FK1", "beamlineStatsId"),
-    )
-
-    beamAperturesid: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    beamlineStatsId: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    flux: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    x: Mapped[Optional[float]] = mapped_column(Float)
-    y: Mapped[Optional[float]] = mapped_column(Float)
-    apertureSize: Mapped[Optional[int]] = mapped_column(SMALLINT(5))
-
-    BeamlineStats: Mapped["BeamlineStats"] = relationship(
-        "BeamlineStats", back_populates="BeamApertures"
-    )
-
-
-class BeamCentres(Base):
-    __tablename__ = "BeamCentres"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["beamlineStatsId"],
-            ["BeamlineStats.beamlineStatsId"],
-            ondelete="CASCADE",
-            name="beamCentres_FK1",
-        ),
-        Index("beamCentres_FK1", "beamlineStatsId"),
-    )
-
-    beamCentresid: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    beamlineStatsId: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    x: Mapped[Optional[float]] = mapped_column(Float)
-    y: Mapped[Optional[float]] = mapped_column(Float)
-    zoom: Mapped[Optional[int]] = mapped_column(TINYINT(3))
-
-    BeamlineStats: Mapped["BeamlineStats"] = relationship(
-        "BeamlineStats", back_populates="BeamCentres"
     )
 
 
@@ -1550,9 +1358,6 @@ class SpaceGroup(Base):
     GeometryClassname: Mapped["GeometryClassname"] = relationship(
         "GeometryClassname", back_populates="SpaceGroup"
     )
-    ModelBuilding: Mapped[List["ModelBuilding"]] = relationship(
-        "ModelBuilding", back_populates="SpaceGroup"
-    )
     Phasing: Mapped[List["Phasing"]] = relationship(
         "Phasing", back_populates="SpaceGroup"
     )
@@ -1697,64 +1502,6 @@ class ContainerReport(Base):
         "ContainerRegistry", back_populates="ContainerReport"
     )
     Person: Mapped["Person"] = relationship("Person", back_populates="ContainerReport")
-
-
-class ModelBuilding(Base):
-    __tablename__ = "ModelBuilding"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["phasingAnalysisId"],
-            ["PhasingAnalysis.phasingAnalysisId"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="ModelBuilding_phasingAnalysisfk_1",
-        ),
-        ForeignKeyConstraint(
-            ["phasingProgramRunId"],
-            ["PhasingProgramRun.phasingProgramRunId"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="ModelBuilding_phasingProgramRunfk_1",
-        ),
-        ForeignKeyConstraint(
-            ["spaceGroupId"],
-            ["SpaceGroup.spaceGroupId"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="ModelBuilding_spaceGroupfk_1",
-        ),
-        Index("ModelBuilding_FKIndex1", "phasingAnalysisId"),
-        Index("ModelBuilding_FKIndex2", "phasingProgramRunId"),
-        Index("ModelBuilding_FKIndex3", "spaceGroupId"),
-    )
-
-    modelBuildingId: Mapped[int] = mapped_column(
-        INTEGER(11), primary_key=True, comment="Primary key (auto-incremented)"
-    )
-    phasingAnalysisId: Mapped[int] = mapped_column(
-        INTEGER(11), comment="Related phasing analysis item"
-    )
-    phasingProgramRunId: Mapped[int] = mapped_column(
-        INTEGER(11), comment="Related program item"
-    )
-    spaceGroupId: Mapped[Optional[int]] = mapped_column(
-        INTEGER(10), comment="Related spaceGroup"
-    )
-    lowRes: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    highRes: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    recordTimeStamp: Mapped[Optional[datetime.datetime]] = mapped_column(
-        DateTime, comment="Creation or last update date/time"
-    )
-
-    PhasingAnalysis: Mapped["PhasingAnalysis"] = relationship(
-        "PhasingAnalysis", back_populates="ModelBuilding"
-    )
-    PhasingProgramRun: Mapped["PhasingProgramRun"] = relationship(
-        "PhasingProgramRun", back_populates="ModelBuilding"
-    )
-    SpaceGroup: Mapped["SpaceGroup"] = relationship(
-        "SpaceGroup", back_populates="ModelBuilding"
-    )
 
 
 class Phasing(Base):
@@ -2244,12 +1991,6 @@ class BLSession(Base):
     BF_fault: Mapped[List["BFFault"]] = relationship(
         "BFFault", back_populates="BLSession"
     )
-    BLSession_has_SCPosition: Mapped[List["BLSessionHasSCPosition"]] = relationship(
-        "BLSessionHasSCPosition", back_populates="BLSession"
-    )
-    BeamlineAction: Mapped[List["BeamlineAction"]] = relationship(
-        "BeamlineAction", back_populates="BLSession"
-    )
     SessionType: Mapped[List["SessionType"]] = relationship(
         "SessionType", back_populates="BLSession"
     )
@@ -2309,12 +2050,6 @@ class Component(Base):
     Proposal: Mapped["Proposal"] = relationship("Proposal", back_populates="Component")
     Protein_has_Component: Mapped[List["ProteinHasComponent"]] = relationship(
         "ProteinHasComponent", back_populates="Component"
-    )
-    CrystalComposition: Mapped[List["CrystalComposition"]] = relationship(
-        "CrystalComposition", back_populates="Component"
-    )
-    SampleComposition: Mapped[List["SampleComposition"]] = relationship(
-        "SampleComposition", back_populates="Component"
     )
     Event: Mapped[List["Event"]] = relationship("Event", back_populates="Component")
 
@@ -2996,64 +2731,6 @@ class BFFault(Base):
     )
 
 
-class BLSessionHasSCPosition(Base):
-    __tablename__ = "BLSession_has_SCPosition"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blsessionid"],
-            ["BLSession.sessionId"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="blsession_has_scposition_FK1",
-        ),
-        Index("blsession_has_scposition_FK1", "blsessionid"),
-    )
-
-    blsessionhasscpositionid: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    blsessionid: Mapped[int] = mapped_column(INTEGER(11))
-    scContainer: Mapped[Optional[int]] = mapped_column(
-        SMALLINT(5), comment="Position of container within sample changer"
-    )
-    containerPosition: Mapped[Optional[int]] = mapped_column(
-        SMALLINT(5), comment="Position of sample within container"
-    )
-
-    BLSession: Mapped["BLSession"] = relationship(
-        "BLSession", back_populates="BLSession_has_SCPosition"
-    )
-
-
-class BeamlineAction(Base):
-    __tablename__ = "BeamlineAction"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["sessionId"], ["BLSession.sessionId"], name="BeamlineAction_ibfk1"
-        ),
-        Index("BeamlineAction_ibfk1", "sessionId"),
-    )
-
-    beamlineActionId: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    startTimestamp: Mapped[datetime.datetime] = mapped_column(
-        TIMESTAMP,
-        server_default=text("current_timestamp() ON UPDATE current_timestamp()"),
-    )
-    endTimestamp: Mapped[datetime.datetime] = mapped_column(
-        TIMESTAMP, server_default=text("'0000-00-00 00:00:00'")
-    )
-    sessionId: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    message: Mapped[Optional[str]] = mapped_column(String(255))
-    parameter: Mapped[Optional[str]] = mapped_column(String(50))
-    value: Mapped[Optional[str]] = mapped_column(String(30))
-    loglevel: Mapped[Optional[str]] = mapped_column(Enum("DEBUG", "CRITICAL", "INFO"))
-    status: Mapped[Optional[str]] = mapped_column(
-        Enum("PAUSED", "RUNNING", "TERMINATED", "COMPLETE", "ERROR", "EPICSFAIL")
-    )
-
-    BLSession: Mapped["BLSession"] = relationship(
-        "BLSession", back_populates="BeamlineAction"
-    )
-
-
 class ComponentLattice(Base):
     __tablename__ = "ComponentLattice"
     __table_args__ = (
@@ -3167,9 +2844,6 @@ class Crystal(Base):
     Protein: Mapped["Protein"] = relationship("Protein", back_populates="Crystal")
     BLSampleType_has_Component: Mapped[List["BLSampleTypeHasComponent"]] = relationship(
         "BLSampleTypeHasComponent", back_populates="Crystal"
-    )
-    CrystalComposition: Mapped[List["CrystalComposition"]] = relationship(
-        "CrystalComposition", back_populates="Crystal"
     )
     Crystal_has_UUID: Mapped[List["CrystalHasUUID"]] = relationship(
         "CrystalHasUUID", back_populates="Crystal"
@@ -3758,51 +3432,6 @@ class CourierTermsAccepted(Base):
     )
 
 
-class CrystalComposition(Base):
-    __tablename__ = "CrystalComposition"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["componentId"], ["Component.componentId"], name="CrystalComposition_ibfk_1"
-        ),
-        ForeignKeyConstraint(
-            ["concentrationTypeId"],
-            ["ConcentrationType.concentrationTypeId"],
-            name="CrystalComposition_ibfk_3",
-        ),
-        ForeignKeyConstraint(
-            ["crystalId"], ["Crystal.crystalId"], name="CrystalComposition_ibfk_2"
-        ),
-        Index("componentId", "componentId"),
-        Index("concentrationTypeId", "concentrationTypeId"),
-        Index("crystalId", "crystalId"),
-        {
-            "comment": "Links a crystal to its components with a specified abundance or "
-            "ratio."
-        },
-    )
-
-    crystalCompositionId: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    componentId: Mapped[int] = mapped_column(INTEGER(11))
-    crystalId: Mapped[int] = mapped_column(INTEGER(11))
-    concentrationTypeId: Mapped[Optional[int]] = mapped_column(INTEGER(10))
-    abundance: Mapped[Optional[float]] = mapped_column(
-        Float,
-        comment="Abundance or concentration in the unit defined by concentrationTypeId.",
-    )
-    ratio: Mapped[Optional[float]] = mapped_column(Float)
-    pH: Mapped[Optional[float]] = mapped_column(Float)
-
-    Component: Mapped["Component"] = relationship(
-        "Component", back_populates="CrystalComposition"
-    )
-    ConcentrationType: Mapped["ConcentrationType"] = relationship(
-        "ConcentrationType", back_populates="CrystalComposition"
-    )
-    Crystal: Mapped["Crystal"] = relationship(
-        "Crystal", back_populates="CrystalComposition"
-    )
-
-
 class CrystalHasUUID(Base):
     __tablename__ = "Crystal_has_UUID"
     __table_args__ = (
@@ -4228,9 +3857,6 @@ class Container(Base):
     BLSession: Mapped["BLSession"] = relationship(
         "BLSession", back_populates="Container"
     )
-    BF_automationFault: Mapped[List["BFAutomationFault"]] = relationship(
-        "BFAutomationFault", back_populates="Container"
-    )
     BLSample: Mapped[List["BLSample"]] = relationship(
         "BLSample", back_populates="Container"
     )
@@ -4266,39 +3892,6 @@ class DewarTransportHistory(Base):
 
     Dewar: Mapped["Dewar"] = relationship(
         "Dewar", back_populates="DewarTransportHistory"
-    )
-
-
-class BFAutomationFault(Base):
-    __tablename__ = "BF_automationFault"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["automationErrorId"],
-            ["BF_automationError.automationErrorId"],
-            name="BF_automationFault_ibfk1",
-        ),
-        ForeignKeyConstraint(
-            ["containerId"], ["Container.containerId"], name="BF_automationFault_ibfk2"
-        ),
-        Index("BF_automationFault_ibfk1", "automationErrorId"),
-        Index("BF_automationFault_ibfk2", "containerId"),
-    )
-
-    automationFaultId: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    faultTimeStamp: Mapped[datetime.datetime] = mapped_column(
-        TIMESTAMP, server_default=text("current_timestamp()")
-    )
-    automationErrorId: Mapped[Optional[int]] = mapped_column(INTEGER(10))
-    containerId: Mapped[Optional[int]] = mapped_column(INTEGER(10))
-    severity: Mapped[Optional[str]] = mapped_column(Enum("1", "2", "3"))
-    stacktrace: Mapped[Optional[str]] = mapped_column(Text)
-    resolved: Mapped[Optional[int]] = mapped_column(TINYINT(1))
-
-    BF_automationError: Mapped["BFAutomationError"] = relationship(
-        "BFAutomationError", back_populates="BF_automationFault"
-    )
-    Container: Mapped["Container"] = relationship(
-        "Container", back_populates="BF_automationFault"
     )
 
 
@@ -4452,17 +4045,11 @@ class BLSample(Base):
     BLSample_has_DataCollectionPlan: Mapped[List["BLSampleHasDataCollectionPlan"]] = (
         relationship("BLSampleHasDataCollectionPlan", back_populates="BLSample")
     )
-    BLSample_has_Positioner: Mapped[List["BLSampleHasPositioner"]] = relationship(
-        "BLSampleHasPositioner", back_populates="BLSample"
-    )
     DataCollectionGroup: Mapped[List["DataCollectionGroup"]] = relationship(
         "DataCollectionGroup", back_populates="BLSample"
     )
     RobotAction: Mapped[List["RobotAction"]] = relationship(
         "RobotAction", back_populates="BLSample"
-    )
-    SampleComposition: Mapped[List["SampleComposition"]] = relationship(
-        "SampleComposition", back_populates="BLSample"
     )
     XRFFluorescenceMappingROI: Mapped[List["XRFFluorescenceMappingROI"]] = relationship(
         "XRFFluorescenceMappingROI", back_populates="BLSample"
@@ -4720,20 +4307,11 @@ class BLSampleImage(Base):
     ContainerInspection: Mapped["ContainerInspection"] = relationship(
         "ContainerInspection", back_populates="BLSampleImage"
     )
-    BLSampleImageAnalysis: Mapped[List["BLSampleImageAnalysis"]] = relationship(
-        "BLSampleImageAnalysis", back_populates="BLSampleImage"
-    )
     BLSampleImage_has_AutoScoreClass: Mapped[List["BLSampleImageHasAutoScoreClass"]] = (
         relationship("BLSampleImageHasAutoScoreClass", back_populates="BLSampleImage")
     )
-    BLSampleImage_has_Positioner: Mapped[List["BLSampleImageHasPositioner"]] = (
-        relationship("BLSampleImageHasPositioner", back_populates="BLSampleImage")
-    )
     BLSubSample: Mapped[List["BLSubSample"]] = relationship(
         "BLSubSample", back_populates="BLSampleImage"
-    )
-    BLSampleImageMeasurement: Mapped[List["BLSampleImageMeasurement"]] = relationship(
-        "BLSampleImageMeasurement", back_populates="BLSampleImage"
     )
 
 
@@ -4820,33 +4398,6 @@ t_BLSample_has_Ligand = Table(
     Index("BLSample_has_Ligand_fk2", "ligandId"),
     comment="Junction table for BLSample and Ligand",
 )
-
-
-class BLSampleHasPositioner(Base):
-    __tablename__ = "BLSample_has_Positioner"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blSampleId"], ["BLSample.blSampleId"], name="BLSampleHasPositioner_ibfk1"
-        ),
-        ForeignKeyConstraint(
-            ["positionerId"],
-            ["Positioner.positionerId"],
-            name="BLSampleHasPositioner_ibfk2",
-        ),
-        Index("BLSampleHasPositioner_ibfk1", "blSampleId"),
-        Index("BLSampleHasPositioner_ibfk2", "positionerId"),
-    )
-
-    blSampleHasPositioner: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    blSampleId: Mapped[int] = mapped_column(INTEGER(10))
-    positionerId: Mapped[int] = mapped_column(INTEGER(10))
-
-    BLSample: Mapped["BLSample"] = relationship(
-        "BLSample", back_populates="BLSample_has_Positioner"
-    )
-    Positioner: Mapped["Positioner"] = relationship(
-        "Positioner", back_populates="BLSample_has_Positioner"
-    )
 
 
 class DataCollectionGroup(Base):
@@ -5055,51 +4606,6 @@ class RobotAction(Base):
     )
 
 
-class SampleComposition(Base):
-    __tablename__ = "SampleComposition"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blSampleId"], ["BLSample.blSampleId"], name="SampleComposition_ibfk_2"
-        ),
-        ForeignKeyConstraint(
-            ["componentId"], ["Component.componentId"], name="SampleComposition_ibfk_1"
-        ),
-        ForeignKeyConstraint(
-            ["concentrationTypeId"],
-            ["ConcentrationType.concentrationTypeId"],
-            name="SampleComposition_ibfk_3",
-        ),
-        Index("blSampleId", "blSampleId"),
-        Index("componentId", "componentId"),
-        Index("concentrationTypeId", "concentrationTypeId"),
-        {
-            "comment": "Links a sample to its components with a specified abundance or "
-            "ratio."
-        },
-    )
-
-    sampleCompositionId: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    componentId: Mapped[int] = mapped_column(INTEGER(11))
-    blSampleId: Mapped[int] = mapped_column(INTEGER(11))
-    concentrationTypeId: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    abundance: Mapped[Optional[float]] = mapped_column(
-        Float,
-        comment="Abundance or concentration in the unit defined by concentrationTypeId.",
-    )
-    ratio: Mapped[Optional[float]] = mapped_column(Float)
-    pH: Mapped[Optional[float]] = mapped_column(Float)
-
-    BLSample: Mapped["BLSample"] = relationship(
-        "BLSample", back_populates="SampleComposition"
-    )
-    Component: Mapped["Component"] = relationship(
-        "Component", back_populates="SampleComposition"
-    )
-    ConcentrationType: Mapped["ConcentrationType"] = relationship(
-        "ConcentrationType", back_populates="SampleComposition"
-    )
-
-
 class XRFFluorescenceMappingROI(Base):
     __tablename__ = "XRFFluorescenceMappingROI"
     __table_args__ = (
@@ -5157,6 +4663,7 @@ class Atlas(Base):
     dataCollectionGroupId: Mapped[int] = mapped_column(INTEGER(11))
     atlasImage: Mapped[str] = mapped_column(String(255), comment="path to atlas image")
     pixelSize: Mapped[float] = mapped_column(Float, comment="pixel size of atlas image")
+    atlasType: Mapped[str] = mapped_column(Enum("ROI", "Tilescan"))
     cassetteSlot: Mapped[Optional[int]] = mapped_column(INTEGER(10))
     hasRed: Mapped[Optional[int]] = mapped_column(
         TINYINT(1), server_default=text("0"), comment="Whether atlas has red channel"
@@ -5200,36 +4707,6 @@ class Atlas(Base):
     )
 
 
-class BLSampleImageAnalysis(Base):
-    __tablename__ = "BLSampleImageAnalysis"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blSampleImageId"],
-            ["BLSampleImage.blSampleImageId"],
-            name="BLSampleImageAnalysis_ibfk1",
-        ),
-        Index("BLSampleImageAnalysis_ibfk1", "blSampleImageId"),
-    )
-
-    blSampleImageAnalysisId: Mapped[int] = mapped_column(INTEGER(11), primary_key=True)
-    blSampleImageId: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    oavSnapshotBefore: Mapped[Optional[str]] = mapped_column(String(255))
-    oavSnapshotAfter: Mapped[Optional[str]] = mapped_column(String(255))
-    deltaX: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    deltaY: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    goodnessOfFit: Mapped[Optional[float]] = mapped_column(Float)
-    scaleFactor: Mapped[Optional[float]] = mapped_column(Float)
-    resultCode: Mapped[Optional[str]] = mapped_column(String(15))
-    matchStartTimeStamp: Mapped[Optional[datetime.datetime]] = mapped_column(
-        TIMESTAMP, server_default=text("current_timestamp()")
-    )
-    matchEndTimeStamp: Mapped[Optional[datetime.datetime]] = mapped_column(TIMESTAMP)
-
-    BLSampleImage: Mapped["BLSampleImage"] = relationship(
-        "BLSampleImage", back_populates="BLSampleImageAnalysis"
-    )
-
-
 class BLSampleImageHasAutoScoreClass(Base):
     __tablename__ = "BLSampleImage_has_AutoScoreClass"
     __table_args__ = (
@@ -5266,44 +4743,6 @@ class BLSampleImageHasAutoScoreClass(Base):
     )
     BLSampleImage: Mapped["BLSampleImage"] = relationship(
         "BLSampleImage", back_populates="BLSampleImage_has_AutoScoreClass"
-    )
-
-
-class BLSampleImageHasPositioner(Base):
-    __tablename__ = "BLSampleImage_has_Positioner"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blSampleImageId"],
-            ["BLSampleImage.blSampleImageId"],
-            name="BLSampleImageHasPositioner_ibfk1",
-        ),
-        ForeignKeyConstraint(
-            ["positionerId"],
-            ["Positioner.positionerId"],
-            name="BLSampleImageHasPositioner_ibfk2",
-        ),
-        Index("BLSampleImageHasPositioner_ibfk1", "blSampleImageId"),
-        Index("BLSampleImageHasPositioner_ibfk2", "positionerId"),
-        {
-            "comment": "Allows a BLSampleImage to store motor positions along with the "
-            "image"
-        },
-    )
-
-    blSampleImageHasPositionerId: Mapped[int] = mapped_column(
-        INTEGER(10), primary_key=True
-    )
-    blSampleImageId: Mapped[int] = mapped_column(INTEGER(10))
-    positionerId: Mapped[int] = mapped_column(INTEGER(10))
-    value: Mapped[Optional[float]] = mapped_column(
-        Float, comment="The position of this positioner for this blsampleimage"
-    )
-
-    BLSampleImage: Mapped["BLSampleImage"] = relationship(
-        "BLSampleImage", back_populates="BLSampleImage_has_Positioner"
-    )
-    Positioner: Mapped["Positioner"] = relationship(
-        "Positioner", back_populates="BLSampleImage_has_Positioner"
     )
 
 
@@ -5414,12 +4853,6 @@ class BLSubSample(Base):
     Position: Mapped["Position"] = relationship(
         "Position", foreign_keys=[positionId], back_populates="BLSubSample"
     )
-    BLSampleImageMeasurement: Mapped[List["BLSampleImageMeasurement"]] = relationship(
-        "BLSampleImageMeasurement", back_populates="BLSubSample"
-    )
-    BLSubSample_has_Positioner: Mapped[List["BLSubSampleHasPositioner"]] = relationship(
-        "BLSubSampleHasPositioner", back_populates="BLSubSample"
-    )
     ContainerQueueSample: Mapped[List["ContainerQueueSample"]] = relationship(
         "ContainerQueueSample", back_populates="BLSubSample"
     )
@@ -5525,74 +4958,6 @@ class XrayCentring(Base):
     )
     XrayCentringResult: Mapped[List["XrayCentringResult"]] = relationship(
         "XrayCentringResult", back_populates="XrayCentring"
-    )
-
-
-class BLSampleImageMeasurement(Base):
-    __tablename__ = "BLSampleImageMeasurement"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blSampleImageId"],
-            ["BLSampleImage.blSampleImageId"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="BLSampleImageMeasurement_ibfk_1",
-        ),
-        ForeignKeyConstraint(
-            ["blSubSampleId"],
-            ["BLSubSample.blSubSampleId"],
-            name="BLSampleImageMeasurement_ibfk_2",
-        ),
-        Index("BLSampleImageMeasurement_ibfk_1", "blSampleImageId"),
-        Index("BLSampleImageMeasurement_ibfk_2", "blSubSampleId"),
-        {"comment": "For measuring crystal growth over time"},
-    )
-
-    blSampleImageMeasurementId: Mapped[int] = mapped_column(
-        INTEGER(11), primary_key=True
-    )
-    blSampleImageId: Mapped[int] = mapped_column(INTEGER(11))
-    blSubSampleId: Mapped[Optional[int]] = mapped_column(INTEGER(11))
-    startPosX: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    startPosY: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    endPosX: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    endPosY: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    blTimeStamp: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
-
-    BLSampleImage: Mapped["BLSampleImage"] = relationship(
-        "BLSampleImage", back_populates="BLSampleImageMeasurement"
-    )
-    BLSubSample: Mapped["BLSubSample"] = relationship(
-        "BLSubSample", back_populates="BLSampleImageMeasurement"
-    )
-
-
-class BLSubSampleHasPositioner(Base):
-    __tablename__ = "BLSubSample_has_Positioner"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["blSubSampleId"],
-            ["BLSubSample.blSubSampleId"],
-            name="BLSubSampleHasPositioner_ibfk1",
-        ),
-        ForeignKeyConstraint(
-            ["positionerId"],
-            ["Positioner.positionerId"],
-            name="BLSubSampleHasPositioner_ibfk2",
-        ),
-        Index("BLSubSampleHasPositioner_ibfk1", "blSubSampleId"),
-        Index("BLSubSampleHasPositioner_ibfk2", "positionerId"),
-    )
-
-    blSubSampleHasPositioner: Mapped[int] = mapped_column(INTEGER(10), primary_key=True)
-    blSubSampleId: Mapped[int] = mapped_column(INTEGER(10))
-    positionerId: Mapped[int] = mapped_column(INTEGER(10))
-
-    BLSubSample: Mapped["BLSubSample"] = relationship(
-        "BLSubSample", back_populates="BLSubSample_has_Positioner"
-    )
-    Positioner: Mapped["Positioner"] = relationship(
-        "Positioner", back_populates="BLSubSample_has_Positioner"
     )
 
 
@@ -7287,9 +6652,6 @@ class AutoProcIntegration(Base):
     DataCollection: Mapped["DataCollection"] = relationship(
         "DataCollection", back_populates="AutoProcIntegration"
     )
-    AutoProcStatus: Mapped[List["AutoProcStatus"]] = relationship(
-        "AutoProcStatus", back_populates="AutoProcIntegration"
-    )
     AutoProcScaling_has_Int: Mapped[List["AutoProcScalingHasInt"]] = relationship(
         "AutoProcScalingHasInt", back_populates="AutoProcIntegration"
     )
@@ -7744,21 +7106,6 @@ class XRFFluorescenceMapping(Base):
     XRFFluorescenceMappingROI: Mapped["XRFFluorescenceMappingROI"] = relationship(
         "XRFFluorescenceMappingROI", back_populates="XRFFluorescenceMapping"
     )
-    XFEFluorescenceComposite: Mapped[List["XFEFluorescenceComposite"]] = relationship(
-        "XFEFluorescenceComposite",
-        foreign_keys="[XFEFluorescenceComposite.b]",
-        back_populates="XRFFluorescenceMapping",
-    )
-    XFEFluorescenceComposite: Mapped[List["XFEFluorescenceComposite"]] = relationship(
-        "XFEFluorescenceComposite",
-        foreign_keys="[XFEFluorescenceComposite.g]",
-        back_populates="XRFFluorescenceMapping",
-    )
-    XFEFluorescenceComposite: Mapped[List["XFEFluorescenceComposite"]] = relationship(
-        "XFEFluorescenceComposite",
-        foreign_keys="[XFEFluorescenceComposite.r]",
-        back_populates="XRFFluorescenceMapping",
-    )
 
 
 class ZcZocaloBuffer(Base):
@@ -7834,42 +7181,6 @@ class AutoProcScaling(Base):
     )
     Phasing_has_Scaling: Mapped[List["PhasingHasScaling"]] = relationship(
         "PhasingHasScaling", back_populates="AutoProcScaling"
-    )
-
-
-class AutoProcStatus(Base):
-    __tablename__ = "AutoProcStatus"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["autoProcIntegrationId"],
-            ["AutoProcIntegration.autoProcIntegrationId"],
-            ondelete="CASCADE",
-            onupdate="CASCADE",
-            name="AutoProcStatus_ibfk_1",
-        ),
-        Index("AutoProcStatus_FKIndex1", "autoProcIntegrationId"),
-        {"comment": "AutoProcStatus table is linked to AutoProcIntegration"},
-    )
-
-    autoProcStatusId: Mapped[int] = mapped_column(
-        INTEGER(11), primary_key=True, comment="Primary key (auto-incremented)"
-    )
-    autoProcIntegrationId: Mapped[int] = mapped_column(INTEGER(10))
-    step: Mapped[str] = mapped_column(
-        Enum("Indexing", "Integration", "Correction", "Scaling", "Importing"),
-        comment="autoprocessing step",
-    )
-    status: Mapped[str] = mapped_column(
-        Enum("Launched", "Successful", "Failed"), comment="autoprocessing status"
-    )
-    bltimeStamp: Mapped[datetime.datetime] = mapped_column(
-        TIMESTAMP,
-        server_default=text("current_timestamp() ON UPDATE current_timestamp()"),
-    )
-    comments: Mapped[Optional[str]] = mapped_column(String(1024), comment="comments")
-
-    AutoProcIntegration: Mapped["AutoProcIntegration"] = relationship(
-        "AutoProcIntegration", back_populates="AutoProcStatus"
     )
 
 
@@ -8291,69 +7602,6 @@ class TiltImageAlignment(Base):
     Movie: Mapped["Movie"] = relationship("Movie", back_populates="TiltImageAlignment")
     Tomogram: Mapped["Tomogram"] = relationship(
         "Tomogram", back_populates="TiltImageAlignment"
-    )
-
-
-class XFEFluorescenceComposite(Base):
-    __tablename__ = "XFEFluorescenceComposite"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["b"],
-            ["XRFFluorescenceMapping.xrfFluorescenceMappingId"],
-            name="XFEFluorescenceComposite_ibfk3",
-        ),
-        ForeignKeyConstraint(
-            ["g"],
-            ["XRFFluorescenceMapping.xrfFluorescenceMappingId"],
-            name="XFEFluorescenceComposite_ibfk2",
-        ),
-        ForeignKeyConstraint(
-            ["r"],
-            ["XRFFluorescenceMapping.xrfFluorescenceMappingId"],
-            name="XFEFluorescenceComposite_ibfk1",
-        ),
-        Index("XFEFluorescenceComposite_ibfk1", "r"),
-        Index("XFEFluorescenceComposite_ibfk2", "g"),
-        Index("XFEFluorescenceComposite_ibfk3", "b"),
-        {
-            "comment": "A composite XRF map composed of three XRFFluorescenceMapping "
-            "entries creating r, g, b layers"
-        },
-    )
-
-    xfeFluorescenceCompositeId: Mapped[int] = mapped_column(
-        INTEGER(10), primary_key=True
-    )
-    r: Mapped[int] = mapped_column(INTEGER(10), comment="Red layer")
-    g: Mapped[int] = mapped_column(INTEGER(10), comment="Green layer")
-    b: Mapped[int] = mapped_column(INTEGER(10), comment="Blue layer")
-    rOpacity: Mapped[float] = mapped_column(
-        Float, server_default=text("1"), comment="Red layer opacity"
-    )
-    bOpacity: Mapped[float] = mapped_column(
-        Float, server_default=text("1"), comment="Red layer opacity"
-    )
-    gOpacity: Mapped[float] = mapped_column(
-        Float, server_default=text("1"), comment="Red layer opacity"
-    )
-    opacity: Mapped[float] = mapped_column(
-        Float, server_default=text("1"), comment="Total map opacity"
-    )
-
-    XRFFluorescenceMapping: Mapped["XRFFluorescenceMapping"] = relationship(
-        "XRFFluorescenceMapping",
-        foreign_keys=[b],
-        back_populates="XFEFluorescenceComposite",
-    )
-    XRFFluorescenceMapping: Mapped["XRFFluorescenceMapping"] = relationship(
-        "XRFFluorescenceMapping",
-        foreign_keys=[g],
-        back_populates="XFEFluorescenceComposite",
-    )
-    XRFFluorescenceMapping: Mapped["XRFFluorescenceMapping"] = relationship(
-        "XRFFluorescenceMapping",
-        foreign_keys=[r],
-        back_populates="XFEFluorescenceComposite",
     )
 
 
