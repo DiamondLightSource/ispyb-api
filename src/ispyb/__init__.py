@@ -3,7 +3,7 @@ import logging
 import os
 import warnings
 
-__version__ = "12.1.1"
+__version__ = "13.0.0"
 
 _log = logging.getLogger("ispyb")
 
