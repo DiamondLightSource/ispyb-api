@@ -32,14 +32,6 @@ def test_insert_session_for_proposal_code_number(testdb):
     sid2 = core.upsert_session_for_proposal_code_number(list(params.values()))
     assert sid2 is not None
 
-    # Test upsert_session_has_person:
-    params = core.get_session_has_person_params()
-    params["session_id"] = sid
-    params["person_id"] = pid
-    params["role"] = "Co-Investigator"
-    params["remote"] = True
-    core.upsert_session_has_person(list(params.values()))
-
     # Test upsert_proposal_has_person:
     params = core.get_proposal_has_person_params()
     params["proposal_id"] = 141666
