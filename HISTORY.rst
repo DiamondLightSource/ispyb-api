@@ -9,6 +9,17 @@ Unreleased / main
 -------------------
 
 * Update database schema to v6.0.0 (breaking change, see https://github.com/DiamondLightSource/ispyb-database/blob/main/HISTORY.rst)
+* Remove update_container_unassign_all_for_beamline
+* Remove upsert_energy_scan
+* Remove upsert_xfe_fluo_spectrum
+* Remove upsert_robot_action
+* Remove upsert_session_has_person
+* Remove update_container_unassign_all_for_beamline
+* Remove upsert_fluo_mapping_roi
+* Remove upsert_person
+* Remove upsert_session_has_person
+* Remove upsert_proposal_has_person
+
 
 12.1.1 (2026-07-13)
 -------------------
