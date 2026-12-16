@@ -230,17 +230,9 @@ class MXAcquisition(Acquisition):
     def get_energy_scan_params(cls):
         return copy.deepcopy(cls._energy_scan_params)
 
-    def upsert_energy_scan(self, values):
-        """Insert or update energy scan a.k.a. edge scan"""
-        return self.get_connection().call_sp_write("upsert_energy_scan", values)
-
     @classmethod
     def get_fluo_spectrum_params(cls):
         return copy.deepcopy(cls._fluo_spectrum_params)
-
-    def upsert_fluo_spectrum(self, values):
-        """Insert or update XR fluorescence spectrum a.k.a. MCA spectrum"""
-        return self.get_connection().call_sp_write("upsert_xfe_fluo_spectrum", values)
 
     @classmethod
     def get_fluo_mapping_params(cls):
@@ -253,10 +245,6 @@ class MXAcquisition(Acquisition):
     @classmethod
     def get_fluo_mapping_roi_params(cls):
         return copy.deepcopy(cls._fluo_mapping_roi_params)
-
-    def upsert_fluo_mapping_roi(self, values):
-        """Insert or update XR fluorescence mapping region of interest"""
-        return self.get_connection().call_sp_write("upsert_fluo_mapping_roi", values)
 
     @classmethod
     def get_image_params(cls):

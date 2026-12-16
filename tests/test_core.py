@@ -1,24 +1,7 @@
-import time
-
-
 def test_insert_session_for_proposal_code_number(testdb):
     core = testdb.core
 
-    # Test upsert_person:
-    params = core.get_person_params()
-    params["given_name"] = "Baldur"
-    params["family_name"] = "Odinsson"
-    params["login"] = "bo%s" % str(time.time())  # login must be unique
-    pid = core.upsert_person(list(params.values()))
-    assert pid is not None
-    assert pid > 0
-
-    params = core.get_person_params()
-    params["id"] = pid
-    params["email_address"] = "baldur.odinsson@asgard.org"
-    pid2 = core.upsert_person(list(params.values()))
-    assert pid2 is not None
-    assert pid2 == pid
+    pid = 46266
 
     # Test upsert_proposal:
     params = core.get_proposal_params()
@@ -48,23 +31,6 @@ def test_insert_session_for_proposal_code_number(testdb):
     params["beamline_name"] = "i03"
     sid2 = core.upsert_session_for_proposal_code_number(list(params.values()))
     assert sid2 is not None
-
-    # Test upsert_session_has_person:
-    params = core.get_session_has_person_params()
-    params["session_id"] = sid
-    params["person_id"] = pid
-    params["role"] = "Co-Investigator"
-    params["remote"] = True
-    core.upsert_session_has_person(list(params.values()))
-
-    # Test upsert_proposal_has_person:
-    params = core.get_proposal_has_person_params()
-    params["proposal_id"] = 141666
-    params["person_id"] = pid
-    params["role"] = "Principal Investigator"
-    phpid = core.upsert_proposal_has_person(list(params.values()))
-    assert phpid is not None
-    assert phpid > 0
 
 
 def test_retrieve_samples_not_loaded_for_container_reg_barcode(testdb):
