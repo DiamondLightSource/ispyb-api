@@ -234,10 +234,6 @@ class MXAcquisition(Acquisition):
     def get_fluo_spectrum_params(cls):
         return copy.deepcopy(cls._fluo_spectrum_params)
 
-    def upsert_fluo_spectrum(self, values):
-        """Insert or update XR fluorescence spectrum a.k.a. MCA spectrum"""
-        return self.get_connection().call_sp_write("upsert_xfe_fluo_spectrum", values)
-
     @classmethod
     def get_fluo_mapping_params(cls):
         return copy.deepcopy(cls._fluo_mapping_params)

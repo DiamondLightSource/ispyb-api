@@ -184,13 +184,3 @@ def test_mxacquisition_methods(testdb):
     )
     assert dcfa_id is not None
     assert dcfa_id > 0
-
-    params = mxacquisition.get_fluo_spectrum_params()
-    params["session_id"] = 55168
-    params["energy"] = 1.5
-    params["start_time"] = datetime.strptime("2018-03-03 13:00:00", "%Y-%m-%d %H:%M:%S")
-    params["end_time"] = datetime.strptime("2018-03-03 13:00:10", "%Y-%m-%d %H:%M:%S")
-    params["transmission"] = 0.5
-    fsid = mxacquisition.upsert_fluo_spectrum(list(params.values()))
-    assert fsid is not None
-    assert fsid > 0
