@@ -5,6 +5,11 @@ History
 Unreleased / main
 -------------------
 
+13.0.0 (2026-12-16)
+-------------------
+
+* Update database schema to v6.0.0 (breaking change, see https://github.com/DiamondLightSource/ispyb-database/blob/main/HISTORY.rst)
+
 12.1.1 (2026-07-13)
 -------------------
 
