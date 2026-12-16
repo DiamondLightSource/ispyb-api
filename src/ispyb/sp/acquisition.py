@@ -199,7 +199,3 @@ class Acquisition(ispyb.interface.acquisition.IF):
         return self.get_connection().call_sp_retrieve(
             procname="retrieve_dc_main_v2", args=(id, auth_login)
         )
-
-    def upsert_robot_action(self, values):
-        """Insert or update a robot action event."""
-        return self.get_connection().call_sp_write("upsert_robot_action", values)
