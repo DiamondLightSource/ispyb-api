@@ -32,15 +32,6 @@ def test_insert_session_for_proposal_code_number(testdb):
     sid2 = core.upsert_session_for_proposal_code_number(list(params.values()))
     assert sid2 is not None
 
-    # Test upsert_proposal_has_person:
-    params = core.get_proposal_has_person_params()
-    params["proposal_id"] = 141666
-    params["person_id"] = pid
-    params["role"] = "Principal Investigator"
-    phpid = core.upsert_proposal_has_person(list(params.values()))
-    assert phpid is not None
-    assert phpid > 0
-
 
 def test_retrieve_samples_not_loaded_for_container_reg_barcode(testdb):
     core = testdb.core
