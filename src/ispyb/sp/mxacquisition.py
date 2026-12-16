@@ -230,10 +230,6 @@ class MXAcquisition(Acquisition):
     def get_energy_scan_params(cls):
         return copy.deepcopy(cls._energy_scan_params)
 
-    def upsert_energy_scan(self, values):
-        """Insert or update energy scan a.k.a. edge scan"""
-        return self.get_connection().call_sp_write("upsert_energy_scan", values)
-
     @classmethod
     def get_fluo_spectrum_params(cls):
         return copy.deepcopy(cls._fluo_spectrum_params)

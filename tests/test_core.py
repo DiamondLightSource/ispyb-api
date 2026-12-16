@@ -1,6 +1,8 @@
 def test_insert_session_for_proposal_code_number(testdb):
     core = testdb.core
 
+    pid = 46266
+
     # Test upsert_proposal:
     params = core.get_proposal_params()
     params["proposal_code"] = "cm"

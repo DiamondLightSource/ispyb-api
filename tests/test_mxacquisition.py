@@ -185,18 +185,6 @@ def test_mxacquisition_methods(testdb):
     assert dcfa_id is not None
     assert dcfa_id > 0
 
-    params = mxacquisition.get_energy_scan_params()
-    params["session_id"] = 55168
-    params["element"] = "Fe"
-    params["start_energy"] = 1.5
-    params["end_energy"] = 10.4
-    params["start_time"] = datetime.strptime("2018-03-03 13:00:00", "%Y-%m-%d %H:%M:%S")
-    params["end_time"] = datetime.strptime("2018-03-03 13:00:10", "%Y-%m-%d %H:%M:%S")
-    params["transmission"] = 0.5
-    esid = mxacquisition.upsert_energy_scan(list(params.values()))
-    assert esid is not None
-    assert esid > 0
-
     params = mxacquisition.get_fluo_spectrum_params()
     params["session_id"] = 55168
     params["energy"] = 1.5
