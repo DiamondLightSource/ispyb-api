@@ -128,12 +128,6 @@ class Core(ispyb.interface.core.IF):
             procname="upsert_session_for_proposal_code_number", args=values
         )
 
-    def upsert_person(self, values):
-        """Insert or update a person"""
-        return self.get_connection().call_sp_write(
-            procname="upsert_person", args=values
-        )
-
     def upsert_session_has_person(self, values):
         """Insert or update a session-person association"""
         return self.get_connection().call_sp_write(

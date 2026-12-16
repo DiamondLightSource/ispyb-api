@@ -1,24 +1,5 @@
-import time
-
-
 def test_insert_session_for_proposal_code_number(testdb):
     core = testdb.core
-
-    # Test upsert_person:
-    params = core.get_person_params()
-    params["given_name"] = "Baldur"
-    params["family_name"] = "Odinsson"
-    params["login"] = "bo%s" % str(time.time())  # login must be unique
-    pid = core.upsert_person(list(params.values()))
-    assert pid is not None
-    assert pid > 0
-
-    params = core.get_person_params()
-    params["id"] = pid
-    params["email_address"] = "baldur.odinsson@asgard.org"
-    pid2 = core.upsert_person(list(params.values()))
-    assert pid2 is not None
-    assert pid2 == pid
 
     # Test upsert_proposal:
     params = core.get_proposal_params()

@@ -254,10 +254,6 @@ class MXAcquisition(Acquisition):
     def get_fluo_mapping_roi_params(cls):
         return copy.deepcopy(cls._fluo_mapping_roi_params)
 
-    def upsert_fluo_mapping_roi(self, values):
-        """Insert or update XR fluorescence mapping region of interest"""
-        return self.get_connection().call_sp_write("upsert_fluo_mapping_roi", values)
-
     @classmethod
     def get_image_params(cls):
         return copy.deepcopy(cls._image_params)
